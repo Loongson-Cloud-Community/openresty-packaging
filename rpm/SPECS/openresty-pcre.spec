@@ -15,7 +15,7 @@ BuildRequires:      ccache, libtool
 
 AutoReqProv:        no
 
-%define pcre_prefix     /usr/local/openresty/pcre
+#%define pcre_prefix     /usr/local/openresty/pcre
 
 
 %description
@@ -68,11 +68,11 @@ Development files for Perl-compatible regular expression library for use by Open
 
 export CC="ccache gcc -fdiagnostics-color=always"
 
-./configure \
-  --prefix=%{pcre_prefix} \
-  --libdir=%{pcre_prefix}/lib \
+%configure \
+  --prefix=%{_prefix} \
+  --libdir=%{_prefix}/lib \
   --disable-cpp \
-  --enable-jit \
+  --disable-jit \
   --enable-utf \
   --enable-unicode-properties
 
@@ -81,12 +81,14 @@ make -j`nproc` V=1 > /dev/stderr
 
 %install
 make install DESTDIR=%{buildroot}
-rm -rf %{buildroot}/%{pcre_prefix}/bin
-rm -rf %{buildroot}/%{pcre_prefix}/share
-rm -f  %{buildroot}/%{pcre_prefix}/lib/*.la
-rm -f  %{buildroot}/%{pcre_prefix}/lib/*pcrecpp*
-rm -f  %{buildroot}/%{pcre_prefix}/lib/*pcreposix*
-rm -rf %{buildroot}/%{pcre_prefix}/lib/pkgconfig
+#rm -rf %{buildroot}/%{_prefix}/bin
+#rm -rf %{buildroot}/%{_prefix}/share
+#rm -f  %{buildroot}/%{_prefix}/lib/*.la
+#rm -f  %{buildroot}/%{_prefix}/lib/*pcrecpp*
+#rm -f  %{buildroot}/%{_prefix}/lib/*pcreposix*
+#rm -rf %{buildroot}/%{_prefix}/lib/pkgconfig
+rm -rf %{buildroot}/%{_prefix}/share/doc/pcre/AUTHORS
+rm -rf %{buildroot}/%{_prefix}/share/doc/pcre/NEWS
 
 
 %clean
@@ -95,18 +97,28 @@ rm -rf %{buildroot}
 
 %files
 %defattr(-,root,root,-)
-%dir %{pcre_prefix}
-%dir %{pcre_prefix}/lib
-%{pcre_prefix}/lib/*.so*
+#%dir %{pcre_prefix}
+#%dir %{pcre_prefix}/lib
+#%{pcre_prefix}/lib/*.so*
 
+%dir %{_prefix}
+#%dir %{_prefix}/lib
+%{_bindir}/*
+%{_prefix}/lib/*.so*
 
 %files devel
-%dir %{pcre_prefix}/include
+#%dir %{pcre_prefix}/include
+#%defattr(-,root,root,-)
+#%{pcre_prefix}/lib/*.a
+#%{pcre_prefix}/include/*.h
+
+%dir  %{_prefix}/include
 %defattr(-,root,root,-)
-%{pcre_prefix}/lib/*.a
-%{pcre_prefix}/include/*.h
-
-
+%{_prefix}/lib/*.*a
+%{_prefix}/include/*.h
+/usr/lib/pkgconfig
+/usr/share/man
+/usr/share/doc
 %changelog
 * Wed Jan 26 2022 Yichun Zhang (agentzh) 8.45-1
 - upgraded PCRE to 8.45.
